@@ -37,8 +37,8 @@ jobs:
         persist-credentials: false
     - name: Install mado
       env:
-        MADO_VERSION: v0.3.0
-        MADO_SHA256: aad845cd23c8c0417cdf87b8376b75e131c38e1cb890124790567735306de6d7
+        MADO_VERSION: v0.4.0
+        MADO_SHA256: cb540bf0af659b7add3507f57bcd4025f2b6382d1509fb56bf9dd3f624eed380
       run: |
         curl -fsSL -o mado.tar.gz \
           "https://github.com/akiomik/mado/releases/download/${MADO_VERSION}/mado-Linux-gnu-x86_64.tar.gz"
