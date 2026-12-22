@@ -6,8 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Requirements
 
-- Library supports Elixir `~> 1.15` (see `mix.exs`); CI exercises 1.15 → 1.19 across OTP 26 → 28.
-- Local development uses Elixir 1.19 / Erlang OTP 28.1, pinned via `asdf` in `.tool-versions`.
+- Library supports Elixir `~> 1.15` (see `mix.exs`); CI exercises 1.15 → 1.20 across OTP 26 → 29.
+- Local development uses Elixir 1.20 / Erlang OTP 29.2.1, pinned via `asdf` in `.tool-versions`.
 
 ### Setup
 
