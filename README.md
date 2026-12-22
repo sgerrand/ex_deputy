@@ -315,8 +315,8 @@ end
 
 ### Requirements
 
-- Elixir `~> 1.15` is the supported floor (see `mix.exs`); CI covers 1.15 → 1.19 across OTP 26 → 28.
-- Local development pins Elixir 1.19 / Erlang OTP 28.1 via `asdf` (see `.tool-versions`).
+- Elixir `~> 1.15` is the supported floor (see `mix.exs`); CI covers 1.15 → 1.20 across OTP 26 → 29.
+- Local development pins Elixir 1.20 / Erlang OTP 29.2.1 via `asdf` (see `.tool-versions`).
 
 ### Setup
 
