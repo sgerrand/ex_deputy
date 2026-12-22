@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file. See [Keep a
 CHANGELOG](http://keepachangelog.com/) for how to update this file. This project
 adheres to [Semantic Versioning](http://semver.org/).
 
+## [0.5.4](https://github.com/sgerrand/ex_deputy/compare/v0.5.3...v0.5.4) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** bump telemetry from 1.4.2 to 1.4.3 ([#97](https://github.com/sgerrand/ex_deputy/issues/97)) ([d2df26c](https://github.com/sgerrand/ex_deputy/commit/d2df26c890430a3e4ce6906b2386a43b1da0c572))
+
 ## [0.5.3](https://github.com/sgerrand/ex_deputy/compare/v0.5.2...v0.5.3) (2026-10-27)
 
 
