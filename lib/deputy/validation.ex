@@ -52,19 +52,7 @@ defmodule Deputy.Validation do
   end
 
   defp missing?(attrs, field) do
-    case fetch(attrs, field) do
-      :error -> true
-      {:ok, nil} -> true
-      {:ok, ""} -> true
-      {:ok, _} -> false
-    end
-  end
-
-  defp fetch(attrs, field) do
-    cond do
-      Map.has_key?(attrs, field) -> {:ok, Map.get(attrs, field)}
-      Map.has_key?(attrs, to_string(field)) -> {:ok, Map.get(attrs, to_string(field))}
-      true -> :error
-    end
+    value = Map.get_lazy(attrs, field, fn -> Map.get(attrs, Atom.to_string(field)) end)
+    value in [nil, ""]
   end
 end
