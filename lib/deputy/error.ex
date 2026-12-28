@@ -203,24 +203,39 @@ defmodule Deputy.Error do
     }
   end
 
-  # In a map, an exact key match wins over the case-insensitive search.
   defp header_int(headers, name) when is_map(headers) do
-    case Map.get(headers, name) do
-      nil -> header_int(Map.to_list(headers), name)
-      value -> parse_int(value)
-    end
+    headers |> fetch_header(name) |> parse_int()
   end
 
   defp header_int(headers, name) when is_list(headers) do
-    headers
-    |> Enum.find_value(fn
-      {key, value} when is_binary(key) -> if String.downcase(key) == name, do: value
+    case Enum.find(headers, fn
+           {k, _} when is_binary(k) -> String.downcase(k) == name
+           _ -> false
+         end) do
+      {_, v} -> parse_int(v)
       _ -> nil
-    end)
-    |> parse_int()
+    end
   end
 
   defp header_int(_, _), do: nil
+
+  defp fetch_header(headers, name) do
+    case Map.get(headers, name) do
+      nil -> find_header_value(headers, name)
+      v -> v
+    end
+  end
+
+  defp find_header_value(headers, name) do
+    Enum.find_value(headers, fn
+      {k, v} when is_binary(k) -> match_header(k, v, name)
+      _ -> nil
+    end)
+  end
+
+  defp match_header(key, value, name) do
+    if String.downcase(key) == name, do: value
+  end
 
   defp parse_int([v | _]), do: parse_int(v)
 
