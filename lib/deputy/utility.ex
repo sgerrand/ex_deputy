@@ -124,9 +124,7 @@ defmodule Deputy.Utility do
   """
   @deprecated "Use Deputy.My.me/1 instead."
   @spec who_am_i(Deputy.t()) :: {:ok, map()} | {:error, Deputy.Error.t()}
-  def who_am_i(client) do
-    Deputy.request(client, :get, "/api/v1/me")
-  end
+  def who_am_i(client), do: Deputy.My.me(client)
 
   @doc """
   Get setup information for the authenticated user (where can I work/what do I do).
@@ -140,9 +138,7 @@ defmodule Deputy.Utility do
   """
   @deprecated "Use Deputy.My.setup/1 instead."
   @spec get_setup(Deputy.t()) :: {:ok, map()} | {:error, Deputy.Error.t()}
-  def get_setup(client) do
-    Deputy.request(client, :get, "/api/v1/my/setup")
-  end
+  def get_setup(client), do: Deputy.My.setup(client)
 
   @doc "Same as `get_time/1` but raises on error."
   @spec get_time!(Deputy.t()) :: map()
