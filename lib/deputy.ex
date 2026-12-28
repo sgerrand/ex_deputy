@@ -94,6 +94,10 @@ defmodule Deputy do
   | `kind` | `:error \| :exit \| :throw` | Kind of failure, matching `Kernel.SpecialForms` semantics |
   | `reason` | `Exception.t() \| term()` | Exception struct (for `:error`) or raw value (for `:throw`/`:exit`) |
   | `stacktrace` | `list` | Stacktrace captured at the failure site |
+
+  The events are sent with `:telemetry.span/3`, so they also carry its
+  standard `telemetry_span_context` metadata. With telemetry 1.1 or
+  later, they also carry its standard `monotonic_time` measurement.
   """
 
   alias Deputy.Error
