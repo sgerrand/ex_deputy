@@ -206,9 +206,8 @@ defmodule Deputy do
       retry: Keyword.get(opts, :retry)
     }
 
-    with {:ok, request} <- put_field(request, opts, :body, "Request body must be a map or list"),
-         {:ok, request} <-
-           put_field(request, opts, :params, "Request params must be a map or list") do
+    with {:ok, request} <- put_field(request, opts, :body),
+         {:ok, request} <- put_field(request, opts, :params) do
       client.http_client.request(request)
     end
   end
@@ -244,7 +243,7 @@ defmodule Deputy do
     [{name, prefix <> key}]
   end
 
-  defp put_field(request, opts, field, message) do
+  defp put_field(request, opts, field) do
     case Keyword.get(opts, field) do
       nil ->
         {:ok, request}
@@ -255,7 +254,7 @@ defmodule Deputy do
       invalid ->
         {:error,
          %Error.ValidationError{
-           message: message,
+           message: "Request #{field} must be a map or list",
            field: field,
            value: invalid
          }}
