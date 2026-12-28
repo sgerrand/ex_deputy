@@ -66,6 +66,8 @@ defmodule Deputy.HTTPClient.Req do
   defp put_unless_nil(opts, key, value), do: Keyword.put(opts, key, value)
 
   defp stop_status({:ok, _}), do: :ok
+  # `RateLimitError` has no `:status` field, but it only comes from a 429.
+  defp stop_status({:error, %Error.RateLimitError{}}), do: 429
   defp stop_status({:error, %{status: s}}) when not is_nil(s), do: s
   defp stop_status({:error, _}), do: :error
 
