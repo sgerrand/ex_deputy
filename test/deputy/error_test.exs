@@ -218,6 +218,16 @@ defmodule Deputy.ErrorTest do
       assert %RateLimitError{retry_after: 10, limit: 100, remaining: 0} = error
     end
 
+    test "prefers an exact lower-case key in a map holding two casings of a header" do
+      response = %{
+        status: 429,
+        body: %{},
+        headers: %{"Retry-After" => "99", "retry-after" => "5"}
+      }
+
+      assert %RateLimitError{retry_after: 5} = Error.from_response(response)
+    end
+
     test "reads X-RateLimit headers from a list of tuples (case-insensitive)" do
       response = %{
         status: 429,
