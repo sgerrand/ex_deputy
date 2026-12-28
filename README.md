@@ -74,7 +74,7 @@ All API functions return either `{:ok, result}` or `{:error, error}` tuples. The
 Example of handling different error types:
 
 ```elixir
-case Deputy.Locations.get(client, 12345) do
+case Deputy.My.location(client, 12345) do
   {:ok, location} ->
     # Process location data
     IO.inspect(location)
@@ -118,9 +118,9 @@ locations = Deputy.Locations.list!(client)
 locations = Deputy.Locations.list!(client)
 
 # Get a specific location
-{:ok, location} = Deputy.Locations.get(client, 123)
+{:ok, location} = Deputy.My.location(client, 123)
 # Or using the bang version
-location = Deputy.Locations.get!(client, 123)
+location = Deputy.My.location!(client, 123)
 
 # Create a new location
 attrs = %{
