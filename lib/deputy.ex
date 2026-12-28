@@ -23,10 +23,10 @@ defmodule Deputy do
   )
 
   # Get locations
-  {:ok, locations} = Deputy.Locations.get_locations(client)
+  {:ok, locations} = Deputy.Locations.list(client)
 
   # Error handling
-  case Deputy.Locations.get_location(client, 12345) do
+  case Deputy.My.location(client, 12345) do
     {:ok, location} ->
       # Process location data
       IO.inspect(location)
