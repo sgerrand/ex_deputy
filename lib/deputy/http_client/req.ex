@@ -20,7 +20,16 @@ defmodule Deputy.HTTPClient.Req do
     end)
   end
 
+  # `rescue` turns raw Erlang errors (such as `:badarg`) into exception
+  # structs, so the `:exception` event's `reason` is always an exception
+  # for `kind: :error`. Throws and exits pass through unchanged.
   defp do_request(request) do
+    send_request(request)
+  rescue
+    exception -> reraise exception, __STACKTRACE__
+  end
+
+  defp send_request(request) do
     case Req.request(to_req_opts(request)) do
       {:ok, %{status: status, body: body}} when status in 200..299 ->
         {:ok, body}

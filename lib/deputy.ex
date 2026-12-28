@@ -92,7 +92,7 @@ defmodule Deputy do
   | `method` | `atom` | HTTP method |
   | `url` | `String.t()` | Full request URL |
   | `kind` | `:error \| :exit \| :throw` | Kind of failure, matching `Kernel.SpecialForms` semantics |
-  | `reason` | `Exception.t() \| term()` | Exception struct (for an Elixir `raise`) or raw value (for Erlang errors, `:throw` and `:exit`) |
+  | `reason` | `Exception.t() \| term()` | Exception struct (for `:error`) or raw value (for `:throw`/`:exit`) |
   | `stacktrace` | `list` | Stacktrace captured at the failure site |
 
   The events are sent with `:telemetry.span/3`, so they also carry its
