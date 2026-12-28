@@ -23,10 +23,10 @@ defmodule Deputy do
   )
 
   # Get locations
-  {:ok, locations} = Deputy.Locations.get_locations(client)
+  {:ok, locations} = Deputy.Locations.list(client)
 
   # Error handling
-  case Deputy.Locations.get_location(client, 12345) do
+  case Deputy.My.location(client, 12345) do
     {:ok, location} ->
       # Process location data
       IO.inspect(location)
@@ -94,6 +94,10 @@ defmodule Deputy do
   | `kind` | `:error \| :exit \| :throw` | Kind of failure, matching `Kernel.SpecialForms` semantics |
   | `reason` | `Exception.t() \| term()` | Exception struct (for `:error`) or raw value (for `:throw`/`:exit`) |
   | `stacktrace` | `list` | Stacktrace captured at the failure site |
+
+  The events are sent with `:telemetry.span/3`, so they also carry its
+  standard `telemetry_span_context` metadata. With telemetry 1.1 or
+  later, they also carry its standard `monotonic_time` measurement.
   """
 
   alias Deputy.Error
@@ -172,16 +176,18 @@ defmodule Deputy do
   * `:params` - URL query parameters, must be a map or keyword list.
   * `:retry` - Retry strategy forwarded to the underlying HTTP client.
     With the default `Deputy.HTTPClient.Req` adapter this maps directly
-    to `Req`'s `:retry` option. Common values:
-    * `:safe_transient` (recommended) - retry idempotent methods on
+    to `Req`'s `:retry` option. When the option is absent, Req's own
+    default, `:safe_transient`, applies. Common values:
+    * `:safe_transient` (Req's default) - retry GET and HEAD requests on
       transient network errors and HTTP 408/429/500/502/503/504.
     * `:transient` - same as `:safe_transient` but also retries
       non-idempotent methods. Use with caution; may cause duplicate
       writes for POST requests.
-    * `false` - disable retries (default behaviour when option absent).
+    * `false` - disable retries.
     * A function `(req, resp_or_err) -> boolean | {:delay, ms}`.
 
-    `Req` honours the `Retry-After` header automatically.
+    `Req` retries up to 3 times and honours the `Retry-After` header
+    automatically.
 
   ## Returns
 
@@ -202,9 +208,8 @@ defmodule Deputy do
       retry: Keyword.get(opts, :retry)
     }
 
-    with {:ok, request} <- put_field(request, opts, :body, "Request body must be a map or list"),
-         {:ok, request} <-
-           put_field(request, opts, :params, "Request params must be a map or list") do
+    with {:ok, request} <- put_field(request, opts, :body),
+         {:ok, request} <- put_field(request, opts, :params) do
       client.http_client.request(request)
     end
   end
@@ -240,7 +245,7 @@ defmodule Deputy do
     [{name, prefix <> key}]
   end
 
-  defp put_field(request, opts, field, message) do
+  defp put_field(request, opts, field) do
     case Keyword.get(opts, field) do
       nil ->
         {:ok, request}
@@ -251,7 +256,7 @@ defmodule Deputy do
       invalid ->
         {:error,
          %Error.ValidationError{
-           message: message,
+           message: "Request #{field} must be a map or list",
            field: field,
            value: invalid
          }}

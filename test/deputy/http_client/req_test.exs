@@ -172,6 +172,35 @@ defmodule Deputy.HTTPClient.ReqTest do
       assert_receive {:telemetry_stop, _, _, %{status: 404}}
     end
 
+    test "emits stop telemetry event with 429 status for rate limit errors" do
+      ReqTest.stub(DeputyReqTestTelemetryRateLimit, fn conn ->
+        conn = Map.put(conn, :status, 429)
+        ReqTest.json(conn, %{"message" => "Too many requests"})
+      end)
+
+      handler_id = "test-deputy-req-rate-limit-#{System.unique_integer()}"
+
+      :telemetry.attach(
+        handler_id,
+        [:deputy, :request, :stop],
+        &__MODULE__.handle_telemetry_event/4,
+        %{pid: self(), key: :telemetry_stop}
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      HTTPClientReq.request(
+        build_request(
+          method: :get,
+          url: "https://test.deputy.com/api/telemetry-test",
+          retry: false,
+          plug: {ReqTest, DeputyReqTestTelemetryRateLimit}
+        )
+      )
+
+      assert_receive {:telemetry_stop, _, _, %{status: 429}}
+    end
+
     test "emits stop telemetry event with :error status for transport errors" do
       handler_id = "test-deputy-req-transport-#{System.unique_integer()}"
 
@@ -259,6 +288,32 @@ defmodule Deputy.HTTPClient.ReqTest do
 
       assert_receive {:telemetry_exception, [:deputy, :request, :exception], %{duration: _},
                       %{kind: :throw, reason: :bail}}
+    end
+
+    test "emits exception telemetry event with a normalised reason for Erlang errors" do
+      handler_id = "test-deputy-req-erlang-error-#{System.unique_integer()}"
+
+      :telemetry.attach(
+        handler_id,
+        [:deputy, :request, :exception],
+        &__MODULE__.handle_telemetry_event/4,
+        %{pid: self(), key: :telemetry_exception}
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      assert_raise ArgumentError, fn ->
+        HTTPClientReq.request(
+          build_request(
+            method: :get,
+            url: "https://test.deputy.com/api/telemetry-test",
+            adapter: fn _r -> :erlang.error(:badarg) end
+          )
+        )
+      end
+
+      assert_receive {:telemetry_exception, [:deputy, :request, :exception], %{duration: _},
+                      %{kind: :error, reason: %ArgumentError{}}}
     end
   end
 end
