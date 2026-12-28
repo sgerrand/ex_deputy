@@ -57,8 +57,7 @@ defmodule Deputy.Rosters do
   """
   @spec get_by_date(Deputy.t(), String.t()) :: {:ok, list(map())} | {:error, Deputy.Error.t()}
   def get_by_date(client, date) do
-    params = %{date: date}
-    Deputy.request(client, :get, "/api/v1/supervise/roster", params: params)
+    Deputy.request(client, :get, "/api/v1/supervise/roster", params: %{date: date})
   end
 
   @doc """
@@ -80,8 +79,9 @@ defmodule Deputy.Rosters do
   @spec get_by_date_and_location(Deputy.t(), String.t(), integer()) ::
           {:ok, list(map())} | {:error, Deputy.Error.t()}
   def get_by_date_and_location(client, date, location_id) do
-    params = %{date: date, intCompanyId: location_id}
-    Deputy.request(client, :get, "/api/v1/supervise/roster", params: params)
+    Deputy.request(client, :get, "/api/v1/supervise/roster",
+      params: %{date: date, intCompanyId: location_id}
+    )
   end
 
   @doc """
