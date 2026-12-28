@@ -290,9 +290,7 @@ defmodule Deputy.Locations do
   """
   @deprecated "Use Deputy.My.location/2 instead."
   @spec get(Deputy.t(), integer()) :: {:ok, map()} | {:error, Deputy.Error.t()}
-  def get(client, id) do
-    Deputy.request(client, :get, "/api/v1/my/location/#{id}")
-  end
+  def get(client, id), do: Deputy.My.location(client, id)
 
   @doc "Same as `list/1` but raises on error."
   @spec list!(Deputy.t()) :: list(map())

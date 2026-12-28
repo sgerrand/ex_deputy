@@ -1,14 +1,9 @@
 defmodule Deputy.ErrorTest do
-  use ExUnit.Case, async: true
+  use Deputy.ClientCase, async: true
   doctest Deputy.Error
 
   alias Deputy.Error
   alias Deputy.Error.{APIError, HTTPError, ParseError, RateLimitError, ValidationError}
-
-  import Mox
-
-  # Make sure mocks are verified when the test exits
-  setup :verify_on_exit!
 
   describe "from_response/1" do
     test "creates an API error for 4xx responses with error code and message" do
@@ -218,6 +213,16 @@ defmodule Deputy.ErrorTest do
       assert %RateLimitError{retry_after: 10, limit: 100, remaining: 0} = error
     end
 
+    test "prefers an exact lower-case key in a map holding two casings of a header" do
+      response = %{
+        status: 429,
+        body: %{},
+        headers: %{"Retry-After" => "99", "retry-after" => "5"}
+      }
+
+      assert %RateLimitError{retry_after: 5} = Error.from_response(response)
+    end
+
     test "reads X-RateLimit headers from a list of tuples (case-insensitive)" do
       response = %{
         status: 429,
@@ -411,14 +416,7 @@ defmodule Deputy.ErrorTest do
   end
 
   describe "bang functions" do
-    test "request! raises API error" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "request! raises API error", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn _opts ->
         error = Error.from_response(%{status: 403, body: %{"message" => "Access denied"}})
@@ -432,14 +430,7 @@ defmodule Deputy.ErrorTest do
       end
     end
 
-    test "request! raises HTTP error" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "request! raises HTTP error", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn _opts ->
         error = Error.from_response(%{status: 503, body: "Service unavailable"})

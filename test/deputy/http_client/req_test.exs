@@ -289,5 +289,31 @@ defmodule Deputy.HTTPClient.ReqTest do
       assert_receive {:telemetry_exception, [:deputy, :request, :exception], %{duration: _},
                       %{kind: :throw, reason: :bail}}
     end
+
+    test "emits exception telemetry event with a normalised reason for Erlang errors" do
+      handler_id = "test-deputy-req-erlang-error-#{System.unique_integer()}"
+
+      :telemetry.attach(
+        handler_id,
+        [:deputy, :request, :exception],
+        &__MODULE__.handle_telemetry_event/4,
+        %{pid: self(), key: :telemetry_exception}
+      )
+
+      on_exit(fn -> :telemetry.detach(handler_id) end)
+
+      assert_raise ArgumentError, fn ->
+        HTTPClientReq.request(
+          build_request(
+            method: :get,
+            url: "https://test.deputy.com/api/telemetry-test",
+            adapter: fn _r -> :erlang.error(:badarg) end
+          )
+        )
+      end
+
+      assert_receive {:telemetry_exception, [:deputy, :request, :exception], %{duration: _},
+                      %{kind: :error, reason: %ArgumentError{}}}
+    end
   end
 end
