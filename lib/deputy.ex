@@ -176,16 +176,18 @@ defmodule Deputy do
   * `:params` - URL query parameters, must be a map or keyword list.
   * `:retry` - Retry strategy forwarded to the underlying HTTP client.
     With the default `Deputy.HTTPClient.Req` adapter this maps directly
-    to `Req`'s `:retry` option. Common values:
-    * `:safe_transient` (recommended) - retry idempotent methods on
+    to `Req`'s `:retry` option. When the option is absent, Req's own
+    default, `:safe_transient`, applies. Common values:
+    * `:safe_transient` (Req's default) - retry GET and HEAD requests on
       transient network errors and HTTP 408/429/500/502/503/504.
     * `:transient` - same as `:safe_transient` but also retries
       non-idempotent methods. Use with caution; may cause duplicate
       writes for POST requests.
-    * `false` - disable retries (default behaviour when option absent).
+    * `false` - disable retries.
     * A function `(req, resp_or_err) -> boolean | {:delay, ms}`.
 
-    `Req` honours the `Retry-After` header automatically.
+    `Req` retries up to 3 times and honours the `Retry-After` header
+    automatically.
 
   ## Returns
 
