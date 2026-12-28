@@ -96,8 +96,8 @@ defmodule Deputy do
   | `stacktrace` | `list` | Stacktrace captured at the failure site |
 
   The events are sent with `:telemetry.span/3`, so they also carry its
-  standard `monotonic_time` measurement and `telemetry_span_context`
-  metadata.
+  standard `telemetry_span_context` metadata. With telemetry 1.1 or
+  later, they also carry its standard `monotonic_time` measurement.
   """
 
   alias Deputy.Error
