@@ -1,10 +1,6 @@
 defmodule DeputyTest do
-  use ExUnit.Case
+  use Deputy.ClientCase
   doctest Deputy
-
-  import Mox
-
-  setup :verify_on_exit!
 
   describe "new/1" do
     test "creates a new client with valid options" do
@@ -80,14 +76,7 @@ defmodule DeputyTest do
   end
 
   describe "request/4" do
-    test "builds proper request parameters and handles success response" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "builds proper request parameters and handles success response", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn %Deputy.HTTPClient.Request{
                                method: :get,
@@ -104,14 +93,7 @@ defmodule DeputyTest do
       assert result == {:ok, %{"data" => "success"}}
     end
 
-    test "properly handles error responses" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "properly handles error responses", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn _req ->
         {:error, %{status: 404, body: %{"error" => "not found"}}}
@@ -122,14 +104,7 @@ defmodule DeputyTest do
       assert result == {:error, %{status: 404, body: %{"error" => "not found"}}}
     end
 
-    test "properly handles request with a body" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "properly handles request with a body", %{client: client} do
       body = %{name: "Test Location", code: "TST"}
 
       Deputy.HTTPClient.Mock
@@ -145,40 +120,19 @@ defmodule DeputyTest do
       assert result == {:ok, %{"id" => 123}}
     end
 
-    test "returns validation error for invalid params" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "returns validation error for invalid params", %{client: client} do
       result = Deputy.request(client, :get, "/test/path", params: "invalid")
 
       assert {:error, %Deputy.Error.ValidationError{field: :params}} = result
     end
 
-    test "returns validation error for invalid body" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "returns validation error for invalid body", %{client: client} do
       result = Deputy.request(client, :post, "/test/path", body: "invalid")
 
       assert {:error, %Deputy.Error.ValidationError{field: :body}} = result
     end
 
-    test "accepts list as body" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "accepts list as body", %{client: client} do
       body = [%{name: "item1"}, %{name: "item2"}]
 
       Deputy.HTTPClient.Mock
@@ -190,14 +144,7 @@ defmodule DeputyTest do
       assert {:ok, _} = Deputy.request(client, :post, "/test/path", body: body)
     end
 
-    test "accepts list as params" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "accepts list as params", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn req ->
         assert req.params == [key: "value"]
@@ -225,14 +172,7 @@ defmodule DeputyTest do
       assert {:ok, _} = Deputy.request(client, :get, "/test/path")
     end
 
-    test "forwards :retry option to the HTTP client" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "forwards :retry option to the HTTP client", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn req ->
         assert req.retry == :safe_transient
@@ -243,14 +183,7 @@ defmodule DeputyTest do
                Deputy.request(client, :get, "/test/path", retry: :safe_transient)
     end
 
-    test "does not include :retry option when absent" do
-      client =
-        Deputy.new(
-          base_url: "https://test.deputy.com",
-          api_key: "test-key",
-          http_client: Deputy.HTTPClient.Mock
-        )
-
+    test "does not include :retry option when absent", %{client: client} do
       Deputy.HTTPClient.Mock
       |> expect(:request, fn req ->
         assert is_nil(req.retry)
