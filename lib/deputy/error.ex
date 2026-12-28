@@ -203,9 +203,15 @@ defmodule Deputy.Error do
     }
   end
 
-  # Maps and lists both enumerate as `{key, value}` pairs, so one
-  # case-insensitive scan covers both header shapes.
-  defp header_int(headers, name) when is_map(headers) or is_list(headers) do
+  # In a map, an exact key match wins over the case-insensitive search.
+  defp header_int(headers, name) when is_map(headers) do
+    case Map.get(headers, name) do
+      nil -> header_int(Map.to_list(headers), name)
+      value -> parse_int(value)
+    end
+  end
+
+  defp header_int(headers, name) when is_list(headers) do
     headers
     |> Enum.find_value(fn
       {key, value} when is_binary(key) -> if String.downcase(key) == name, do: value
