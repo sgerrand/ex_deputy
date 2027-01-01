@@ -321,7 +321,7 @@ end
 ### Setup
 
 ```shell
-bin/setup   # installs tooling (actionlint, lefthook, markdownlint) and git hooks
+bin/setup   # installs tooling (arbitre, lefthook, markdownlint) and git hooks
 mix setup   # installs Elixir dependencies
 ```
 
