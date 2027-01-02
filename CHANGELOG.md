@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file. See [Keep a
 CHANGELOG](http://keepachangelog.com/) for how to update this file. This project
 adheres to [Semantic Versioning](http://semver.org/).
 
+## [0.5.5](https://github.com/sgerrand/ex_deputy/compare/v0.5.4...v0.5.5) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** clear security advisories and audit packages in CI ([#121](https://github.com/sgerrand/ex_deputy/issues/121)) ([af3cd50](https://github.com/sgerrand/ex_deputy/commit/af3cd50a075c29bef80ac5ebc600c0bd72bb4a26))
+* **http_client:** report 429 status in telemetry stop event ([#115](https://github.com/sgerrand/ex_deputy/issues/115)) ([27501d9](https://github.com/sgerrand/ex_deputy/commit/27501d9f15ccfad75bb05185dc662d6254cfe1d2))
+
 ## [0.5.4](https://github.com/sgerrand/ex_deputy/compare/v0.5.3...v0.5.4) (2026-12-22)
 
 
